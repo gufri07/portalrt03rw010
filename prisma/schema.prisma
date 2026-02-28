@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Role enum for user authorization
+enum Role {
+  ADMIN
+  USER
+}
+
+// House ownership status enum
+enum HouseOwnershipStatus {
+  MILIK_SENDIRI
+  SEWA
+  KONTRAK
+}
+
+// Relation to head of household enum
+enum FamilyRelation {
+  KEPALA_KELUARGA
+  SUAMI
+  ISTRI
+  ANAK
+  ORANG_TUA
+  MERTUA
+  SAUDARA
+  CUCU
+  FAMILI_LAIN
+}
+
+// Religion enum
+enum Religion {
+  ISLAM
+  KRISTEN
+  HINDU
+  BUDHA
+}
+
+// Occupation enum
+enum Occupation {
+  PNS
+  PENS_PNS
+  SWASTA
+  PENS_SWASTA
+  GURU
+  PELAJAR
+  POLISI
+  TENTARA
+  TIDAK_BEKERJA
+}
+
+// Blood type enum
+enum BloodType {
+  AB
+  A
+  B
+  O
+}
+
+// Marital status enum
+enum MaritalStatus {
+  MENIKAH
+  BELUM_MENIKAH
+  JANDA
+  DUDA
+}
+
+// Users table - for authentication
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  password     String   // Hashed password (bcrypt)
+  role         Role     @default(USER)
+  householdId  String?  @unique
+  household    Household? @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Households table - Kepala Keluarga
+model Household {
+  id                     String   @id @default(cuid())
+  fullName               String   // Encrypted
+  nik                    String   @unique // Encrypted
+  phone                  String   // Encrypted
+  dateOfBirth            DateTime
+  religion               Religion       @default(ISLAM)
+  occupation             Occupation     @default(TIDAK_BEKERJA)
+  bloodType              BloodType      @default(A)
+  maritalStatus          MaritalStatus  @default(BELUM_MENIKAH)
+  street                 String         // Jalan: Jl. Maharta VI / Jl. Maharta VII
+  block                  String         // Blok rumah
+  houseNumber            String         // Nomor rumah (Encrypted)
+  isAddressSameAsKTP     Boolean        @default(true) // Ya/Tidak
+  ktpAddress             String?        // Alamat sesuai KTP (jika berbeda)
+  houseOwnershipStatus   HouseOwnershipStatus @default(MILIK_SENDIRI)
+  user                   User?
+  familyMembers          FamilyMember[]
+  numpangKK              NumpangKK[]
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+// Family Members table - Anggota Keluarga
+model FamilyMember {
+  id              String         @id @default(cuid())
+  name            String         // Encrypted
+  nik             String         // Encrypted
+  relation        FamilyRelation
+  dateOfBirth     DateTime
+  dateOfDeath     DateTime?
+  religion        Religion       @default(ISLAM)
+  occupation      Occupation     @default(TIDAK_BEKERJA)
+  bloodType       BloodType      @default(A)
+  maritalStatus   MaritalStatus  @default(BELUM_MENIKAH)
+  isInKK          Boolean        @default(true) // Ada di KK: Ya/Tidak
+  householdId     String
+  household       Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+// Numpang KK - Orang yang numpang di KK (tinggal di alamat yang sama tapi bukan keluarga)
+model NumpangKK {
+  id              String         @id @default(cuid())
+  name            String         // Encrypted
+  nik             String         // Encrypted
+  phone           String         // Encrypted
+  dateOfBirth     DateTime
+  religion        Religion       @default(ISLAM)
+  occupation      Occupation     @default(TIDAK_BEKERJA)
+  bloodType       BloodType      @default(A)
+  maritalStatus   MaritalStatus  @default(BELUM_MENIKAH)
+  householdId     String
+  household       Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}

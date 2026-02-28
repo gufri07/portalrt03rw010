@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model familymember {
+  id           String                @id
+  name         String
+  nikEncrypted String                @db.Text
+  relation     familymember_relation
+  dateOfBirth  DateTime
+  householdId  String
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime
+  household    household             @relation(fields: [householdId], references: [id], onDelete: Cascade, map: "FamilyMember_householdId_fkey")
+
+  @@index([householdId], map: "FamilyMember_householdId_fkey")
+}
+
+model household {
+  id                   String                         @id
+  fullName             String
+  nikEncrypted         String                         @db.Text
+  phone                String
+  address              String
+  houseOwnershipStatus household_houseOwnershipStatus @default(MILIK_SENDIRI)
+  createdAt            DateTime                       @default(now())
+  updatedAt            DateTime
+  dateOfBirth          DateTime?
+  familymember         familymember[]
+  user                 user[]
+}
+
+model user {
+  id           String     @id
+  email        String     @unique(map: "User_email_key")
+  passwordHash String
+  role         user_role  @default(USER)
+  householdId  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime
+  household    household? @relation(fields: [householdId], references: [id], map: "User_householdId_fkey")
+
+  @@index([householdId], map: "User_householdId_fkey")
+}
+
+enum familymember_relation {
+  SUAMI
+  ISTRI
+  ANAK
+  MERTUA
+  MENANTU
+  CUCU
+  ORANGTUA
+  FAMILI_LAIN
+  PEMBANTU
+  LAINNYA
+}
+
+enum user_role {
+  ADMIN
+  USER
+}
+
+enum household_houseOwnershipStatus {
+  MILIK_SENDIRI
+  SEWA
+  KONTRAK
+}

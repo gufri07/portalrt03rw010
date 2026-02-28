@@ -1,0 +1,8 @@
+How to Use
+
+Open the Preview Panel on the right
+Click "Inisialisasi Database Demo" to seed the database
+Login with:
+Admin	: admin@portalwarga.id / admin123 (see all data)
+User	: ahmad@portalwarga.id / warga123 (see own household only)
+The application features a responsive design with a green/emerald color theme, proper error handling, and Indonesian language labels throughout!
